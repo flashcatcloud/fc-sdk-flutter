@@ -560,7 +560,7 @@ class _DatadogTrackingHttpResponse extends Stream<List<int>>
     }
   }
 
-  void _onFinish() {
+  void _onFinish(int? bytesReceived) {
     try {
       final statusCode = innerResponse.statusCode;
 
@@ -571,7 +571,7 @@ class _DatadogTrackingHttpResponse extends Stream<List<int>>
           var resourceType = resourceTypeFromContentType(headers.contentType);
           var size = innerResponse.contentLength > 0
               ? innerResponse.contentLength
-              : null;
+              : bytesReceived;
           var attributes =
               generateDatadogAttributes(tracingContext, rum.traceSampleRate);
           client.configuration.clientListener?.responseFinished(
@@ -654,6 +654,7 @@ class _DatadogTrackingStreamSubscription
 
   late final StreamSubscription<List<int>> _innerSubscription;
 
+  void Function(List<int>)? _userOnData;
   Function? _userOnError;
   void Function()? _userOnDone;
 
@@ -663,17 +664,24 @@ class _DatadogTrackingStreamSubscription
     Function? onError,
     void Function()? onDone,
     bool? cancelOnError,
-  })  : _userOnError = onError,
+  })  : _userOnData = onData,
+        _userOnError = onError,
         _userOnDone = onDone {
+    // Count before forwarding, including when drain() discards the data
+    // or the caller replaces its onData handler during the response.
+    int? bytesReceived;
     _innerSubscription = _response.innerResponse.listen(
-      onData,
+      (data) {
+        bytesReceived = (bytesReceived ?? 0) + data.length;
+        _userOnData?.call(data);
+      },
       cancelOnError: cancelOnError,
       onError: (Object e, StackTrace st) {
         _response._onError(e, st);
         _dispatchError(e, st);
       },
       onDone: () {
-        _response._onFinish();
+        _response._onFinish(bytesReceived);
         _userOnDone?.call();
       },
     );
@@ -728,7 +736,7 @@ class _DatadogTrackingStreamSubscription
 
   @override
   void onData(void Function(List<int> data)? handleData) =>
-      _innerSubscription.onData(handleData);
+      _userOnData = handleData;
 
   @override
   void onDone(void Function()? handleDone) => _userOnDone = handleDone;

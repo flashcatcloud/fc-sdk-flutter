@@ -4,6 +4,7 @@
 
 // ignore_for_file: invalid_use_of_internal_member
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
@@ -105,6 +106,16 @@ class DatadogDioInterceptor extends Interceptor {
         response.headers[Headers.contentLengthHeader]?.firstOrNull;
     if (contentLengthHeader != null) {
       contentLength = int.tryParse(contentLengthHeader);
+    }
+    // Only use buffered bodies. Reading a streamed response here would
+    // consume the caller's stream, and decoded JSON has no known wire size.
+    if (contentLength == null) {
+      final data = response.data;
+      if (data is List<int>) {
+        contentLength = data.length;
+      } else if (data is String) {
+        contentLength = utf8.encode(data).length;
+      }
     }
     final attributes = attributesProvider?.onResponse(response) ?? {};
     rum.stopResource(

@@ -51,7 +51,8 @@ class AndroidRumEventMapper extends RumMapperProxy {
       ),
     );
 
-    DatadogRumPlugin.Companion.setRumEventMapper(listener);
+    // Use @JvmStatic so the call does not depend on a temporary JNI receiver.
+    DatadogRumPlugin.setRumEventMapper(listener);
   }
 
   JString? _callMapper(JString encoded, _MapperFunction mapper) {

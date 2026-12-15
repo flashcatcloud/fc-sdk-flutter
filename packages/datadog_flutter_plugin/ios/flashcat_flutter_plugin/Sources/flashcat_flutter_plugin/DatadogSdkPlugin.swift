@@ -9,30 +9,26 @@ import DatadogCrashReporting
 import DatadogInternal
 import DatadogRUM
 import DatadogLogs
-// This is a bit of a hack required for both SPM and Cocoapods to play nice
-// with the C header (SPM requires it in a separate module, while Cocoapods does not.)
-#if canImport(datadog_flutter_plugin_c)
-    import datadog_flutter_plugin_c
-#endif
 
-// Get the cached Datadog Context in a C structure. The members of `DatadogCContext` are
-// owned by the caller, and must be freed to prevent a memory leak.
-@_cdecl("flutterGetDatadogContext")
-func flutterGetDatadogContext() -> DatadogCContext {
-    let context = ContextMessageReceiver.shared.cachedContext
-    guard let context = context else {
-        return DatadogCContext(sessionId: nil, accountId: nil, userId: nil)
+// Objective-C dispatch keeps the context accessible in stripped release builds.
+// Use one snapshot so the three IDs always belong to the same context.
+@objc(FlashcatFlutterContextBridge)
+public final class FlashcatFlutterContextBridge: NSObject {
+    @objc public let sessionId: String?
+    @objc public let accountId: String?
+    @objc public let userId: String?
+
+    private init(_ context: ContextMessageReceiver.Context) {
+        sessionId = context.sessionId
+        accountId = context.accountId
+        userId = context.userId
+        super.init()
     }
 
-    let cSessionID = context.sessionId?.withCString { strdup($0) }
-    let cAccountId = context.accountId?.withCString { strdup($0) }
-    let cUserId = context.userId?.withCString { strdup($0) }
-
-    return DatadogCContext(
-        sessionId: cSessionID,
-        accountId: cAccountId,
-        userId: cUserId
-    )
+    @objc public static func current() -> FlashcatFlutterContextBridge? {
+        guard let context = ContextMessageReceiver.shared.cachedContext else { return nil }
+        return FlashcatFlutterContextBridge(context)
+    }
 }
 
 extension Datadog.Configuration {

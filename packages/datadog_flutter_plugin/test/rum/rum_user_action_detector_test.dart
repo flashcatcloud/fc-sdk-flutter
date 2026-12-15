@@ -259,6 +259,55 @@ void main() {
     verifyNoMoreInteractions(mockRum);
   });
 
+  for (final childLabel in ['child', 'parent', null]) {
+    testWidgets('tap inside InkWell with nested gesture label $childLabel',
+        (tester) async {
+      final mockRum = MockDdRum();
+      final child = GestureDetector(onTap: () {}, child: const Text('tap'));
+      await tester.pumpWidget(_buildSimpleApp(
+        mockRum,
+        RumUserActionAnnotation(
+          description: 'parent',
+          child: InkWell(
+            onTap: () {},
+            child: childLabel == null
+                ? child
+                : RumUserActionAnnotation(
+                    description: childLabel, child: child),
+          ),
+        ),
+      ));
+
+      await tester.tap(find.text('tap'));
+
+      final target =
+          childLabel == 'child' ? 'GestureDetector(child)' : 'InkWell(parent)';
+      verify(() => mockRum.addAction(RumActionType.tap, target)).called(1);
+      verifyNoMoreInteractions(mockRum);
+    });
+  }
+
+  testWidgets('inner annotation wins when InkWell infers the same label',
+      (tester) async {
+    final mockRum = MockDdRum();
+    await tester.pumpWidget(_buildSimpleApp(
+      mockRum,
+      InkWell(
+        onTap: () {},
+        child: RumUserActionAnnotation(
+          description: 'child',
+          child: GestureDetector(onTap: () {}, child: const Text('tap')),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('tap'));
+
+    verify(() => mockRum.addAction(RumActionType.tap, 'GestureDetector(child)'))
+        .called(1);
+    verifyNoMoreInteractions(mockRum);
+  });
+
   testWidgets('tap button with annotation reports annotation over text',
       (tester) async {
     final mockRum = MockDdRum();

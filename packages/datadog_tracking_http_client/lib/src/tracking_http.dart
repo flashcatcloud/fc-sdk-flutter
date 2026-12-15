@@ -149,8 +149,12 @@ class DatadogClient extends http.BaseClient {
 
         Object? firstError;
 
+        int? bytesReceived;
         response.stream.listen(
-          spyStream.sink.add,
+          (data) {
+            bytesReceived = (bytesReceived ?? 0) + data.length;
+            spyStream.sink.add(data);
+          },
           onError: (Object e, StackTrace? st) {
             if (firstError == null) {
               firstError = e;
@@ -169,7 +173,8 @@ class DatadogClient extends http.BaseClient {
             if (rumKey != null) {
               final attributes =
                   attributesProvider?.call(request, response, null) ?? {};
-              _onFinish(rum, rumKey, response, attributes, firstError);
+              _onFinish(
+                  rum, rumKey, response, attributes, firstError, bytesReceived);
             }
             spyStream.close();
           },
@@ -208,7 +213,7 @@ class DatadogClient extends http.BaseClient {
   }
 
   void _onFinish(DatadogRum rum, String rumKey, http.StreamedResponse response,
-      Map<String, Object?> attributes, Object? error) {
+      Map<String, Object?> attributes, Object? error, int? bytesReceived) {
     try {
       // If we saw an error, this resource has already been stopped
       if (error == null) {
@@ -222,7 +227,7 @@ class DatadogClient extends http.BaseClient {
           rumKey,
           response.statusCode,
           resourceType,
-          response.contentLength,
+          response.contentLength ?? bytesReceived,
           attributes,
         );
       }

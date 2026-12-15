@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* Report the received byte count for chunked responses without a known length,
+  including responses consumed with `drain()`.
+
 ## 0.1.2
 
 * Support `flashcat_flutter_plugin` 0.2.0.

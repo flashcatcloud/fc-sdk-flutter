@@ -375,6 +375,25 @@ void main() {
           .stopResource(rumKey, 202, any(), any(), {'my_attribute': 100}));
     });
 
+    for (final body in <Object>[
+      '你好',
+      <int>[1, 2, 3]
+    ]) {
+      test('counts bytes without Content-Length for ${body.runtimeType}', () {
+        final interceptor = DatadogDioInterceptor(datadogSdk: mockDatadog);
+        final request = RequestOptions(path: 'https://test_uri');
+        final rumKey = randomString();
+        request.extra[DatadogDioInterceptor.datadogRumExtraKey] = rumKey;
+        final response =
+            Response(requestOptions: request, statusCode: 200, data: body);
+
+        interceptor.onResponse(response, ResponseInterceptionHandlerMock());
+
+        verify(() => mockRum.stopResource(
+            rumKey, 200, any(), body is String ? 6 : 3, any())).called(1);
+      });
+    }
+
     test('the interceptor stops resource with error on error', () {
       // Given
       final interceptor = DatadogDioInterceptor(datadogSdk: mockDatadog);
