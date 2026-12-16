@@ -4,6 +4,9 @@
 
 * Report the received byte count for chunked responses without a known length,
   including responses consumed with `drain()`.
+  For automatically decompressed gzip responses, a known `Content-Length`
+  reports the compressed body size. Without that header, the SDK counts the
+  decompressed bytes delivered to the application.
 
 ## 0.1.2
 
