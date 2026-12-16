@@ -20,6 +20,7 @@ class _ElementDescription {
   final Element element;
   final String elementName;
   final String elementDescription;
+  final String? annotationDescription;
   final Map<String, Object?>? attributes;
 
   // Whether we can potentially do better than this element further down the
@@ -39,10 +40,13 @@ class _ElementDescription {
       return true;
     }
 
-    // Literally anything is better than GestureDetector...
     if (element.widget is GestureDetector) {
-      // ... except another GestureDetector
-      return other.element.widget is GestureDetector;
+      // InkWell builds its own GestureDetector. Only a distinct annotation
+      // identifies an independent tap target inside the InkWell.
+      return other.element.widget is GestureDetector ||
+          (other.element.widget is InkWell &&
+              annotationDescription != null &&
+              annotationDescription != other.annotationDescription);
     }
 
     return true;
@@ -52,6 +56,7 @@ class _ElementDescription {
     required this.element,
     required this.elementName,
     required this.elementDescription,
+    required this.annotationDescription,
     // ignore: unused_element
     this.tryForBetter = false,
     this.attributes,
@@ -394,6 +399,7 @@ class _RumUserActionDetectorState extends State<RumUserActionDetector> {
         element: element,
         elementName: elementName,
         elementDescription: elementDescription?.description ?? 'unknown',
+        annotationDescription: treeAnnotation?.description,
         tryForBetter: searchForBetter,
         attributes: elementDescription?.attributes,
       );

@@ -8,46 +8,54 @@ import 'package:ffi/ffi.dart';
 
 import '../../datadog_internal.dart';
 
-final class _DatadogCContext extends ffi.Struct {
-  external ffi.Pointer<Utf8> sessionId;
-  external ffi.Pointer<Utf8> accountId;
-  external ffi.Pointer<Utf8> userId;
-}
+// Only resolve symbols exported by the Objective-C runtime. The app's linker
+// can strip unreferenced C entry points when archiving a release.
+typedef _Pointer = ffi.Pointer<ffi.Void>;
+
+@ffi.Native<_Pointer Function(ffi.Pointer<Utf8>)>(symbol: 'objc_getClass')
+external _Pointer _getClass(ffi.Pointer<Utf8> name);
+
+@ffi.Native<_Pointer Function(ffi.Pointer<Utf8>)>(symbol: 'sel_registerName')
+external _Pointer _registerSelector(ffi.Pointer<Utf8> name);
+
+// All messages below take no arguments and return a pointer.
+@ffi.Native<_Pointer Function(_Pointer, _Pointer)>(symbol: 'objc_msgSend')
+external _Pointer _send(_Pointer receiver, _Pointer selector);
+
+_Pointer _selector(String name) =>
+    using((arena) => _registerSelector(name.toNativeUtf8(allocator: arena)));
 
 class IosPlatformBridge {
+  static final _bridge = using((arena) =>
+      _getClass('FlashcatFlutterContextBridge'.toNativeUtf8(allocator: arena)));
+  static final _current = _selector('current');
+  static final _sessionId = _selector('sessionId');
+  static final _accountId = _selector('accountId');
+  static final _userId = _selector('userId');
+  static final _utf8String = _selector('UTF8String');
+
   static DatadogContext? getContext() {
-    // Instead of using Objective-C interop, we're going to use straight C / Swift interop
-    // to avoid pulling in the Objective-C package as part of Core.
-    final cContext = _getDatadogContext();
+    if (_bridge == ffi.nullptr) return null;
+    final snapshot = _send(_bridge, _current);
+    if (snapshot == ffi.nullptr) return null;
 
-    // If all three are null, just return null
-    if (cContext.sessionId == ffi.nullptr &&
-        cContext.accountId == ffi.nullptr &&
-        cContext.userId == ffi.nullptr) {
-      return null;
-    }
-
-    String? sessionId;
-    if (cContext.sessionId != ffi.nullptr) {
-      sessionId = cContext.sessionId.toDartString();
-      malloc.free(cContext.sessionId);
-    }
-    String? accountId;
-    if (cContext.accountId != ffi.nullptr) {
-      accountId = cContext.accountId.toDartString();
-      malloc.free(cContext.accountId);
-    }
-    String? userId;
-    if (cContext.userId != ffi.nullptr) {
-      userId = cContext.userId.toDartString();
-      malloc.free(cContext.userId);
-    }
+    final sessionId = _readString(snapshot, _sessionId);
+    final accountId = _readString(snapshot, _accountId);
+    final userId = _readString(snapshot, _userId);
+    if (sessionId == null && accountId == null && userId == null) return null;
 
     return DatadogContext(
-        sessionId: sessionId, userId: userId, accountId: accountId);
+      sessionId: sessionId,
+      accountId: accountId,
+      userId: userId,
+    );
+  }
+
+  static String? _readString(_Pointer snapshot, _Pointer selector) {
+    final value = _send(snapshot, selector);
+    if (value == ffi.nullptr) return null;
+    // Copy the borrowed UTF-8 bytes synchronously before the pool drains.
+    final bytes = _send(value, _utf8String);
+    return bytes == ffi.nullptr ? null : bytes.cast<Utf8>().toDartString();
   }
 }
-
-@ffi.Native<_DatadogCContext Function()>(
-    isLeaf: true, symbol: 'flutterGetDatadogContext')
-external _DatadogCContext _getDatadogContext();

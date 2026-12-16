@@ -16,7 +16,6 @@ let package = Package(
         .package(url: "https://github.com/almazrafi/DictionaryCoder.git", exact: "1.2.0")
     ],
     targets: [
-        .systemLibrary(name: "datadog_flutter_plugin_c"),
         .target(
             name: "flashcat_flutter_plugin",
             dependencies: [
@@ -24,7 +23,6 @@ let package = Package(
                 .product(name: "FlashcatLogs-NoOp", package: "fc-sdk-ios"),
                 .product(name: "FlashcatCrashReporting", package: "fc-sdk-ios"),
                 .product(name: "FlashcatRUM", package: "fc-sdk-ios"),
-                "datadog_flutter_plugin_c",
                 "DictionaryCoder"
             ],
             resources: []

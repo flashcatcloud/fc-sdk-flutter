@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+* Fix Android crashes when reading tracing context or registering event mappers.
+* Keep tracing context available in stripped iOS release builds.
+* Attribute taps on a separately annotated GestureDetector inside an InkWell
+  to the inner gesture.
+
 ## 0.2.2
 
 * Upgrade the native FlashCat Android SDK to 0.7.3. With remote configuration

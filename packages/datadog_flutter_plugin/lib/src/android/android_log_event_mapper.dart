@@ -28,6 +28,7 @@ class AndroidLogEventMapper extends LogMapperProxy {
       ),
     );
 
-    DatadogLogsPlugin.Companion.setLogsEventMapper(listener);
+    // Use @JvmStatic so the call does not depend on a temporary JNI receiver.
+    DatadogLogsPlugin.setLogsEventMapper(listener);
   }
 }

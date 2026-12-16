@@ -12,25 +12,27 @@ class AndroidDatadogFlutterPlugin {
   static final JString _javaSessionId = JString.fromString('session_id');
 
   static DatadogContext? getContext() {
-    final javaContext = bridge.DatadogSdkPlugin.Companion.getCoreContext();
-    if (javaContext == null) return null;
+    // Keep each JNI receiver alive until all calls finish. Older jnigen
+    // bindings pass raw pointers and a temporary receiver can be finalized
+    // during the call. The arena also releases the references on early exits.
+    return using((arena) {
+      final companion = bridge.DatadogSdkPlugin.Companion..releasedBy(arena);
+      final context = companion.getCoreContext()?..releasedBy(arena);
+      if (context == null) return null;
 
-    String? sessionId;
-    final rumContext = javaContext.getFeaturesContext()[_javaRumKey];
-    if (rumContext != null) {
-      final javaSessionId = rumContext[_javaSessionId];
-      if (javaSessionId != null) {
-        sessionId = javaSessionId.toString();
-        javaSessionId.release();
-      }
-    }
+      final features = context.getFeaturesContext()..releasedBy(arena);
+      final rum = features[_javaRumKey]?..releasedBy(arena);
+      final sessionId = rum?[_javaSessionId]?..releasedBy(arena);
+      final account = context.getAccountInfo()?..releasedBy(arena);
+      final accountId = account?.getId()?..releasedBy(arena);
+      final user = context.getUserInfo()..releasedBy(arena);
+      final userId = user.getId()?..releasedBy(arena);
 
-    final context = DatadogContext(
-      sessionId: sessionId,
-      accountId: javaContext.getAccountInfo()?.getId().toDartString(),
-      userId: javaContext.getUserInfo().getId()?.toDartString(),
-    );
-    javaContext.release();
-    return context;
+      return DatadogContext(
+        sessionId: sessionId?.toString(),
+        accountId: accountId?.toDartString(),
+        userId: userId?.toDartString(),
+      );
+    });
   }
 }

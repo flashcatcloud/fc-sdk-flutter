@@ -316,6 +316,38 @@ void main() {
           capturedKey, 200, RumResourceType.image, 88888, any()));
     });
 
+    for (final drain in [true, false]) {
+      test('counts chunked bytes across subscription changes (drain: $drain)',
+          () async {
+        final url = Uri.parse('https://test_url/path');
+        final completer = setupMockRequest(url);
+        final request = await client.openUrl('get', url);
+        final mockResponse = setupMockClientResponse(200, size: -1);
+        completer.complete(mockResponse);
+        final response = await request.done;
+        final chunks = mockResponse.streamController;
+
+        if (drain) {
+          final done = response.drain<void>();
+          chunks.add([1, 2, 3]);
+          chunks.add([4, 5]);
+          await chunks.close();
+          await done;
+        } else {
+          final received = <int>[];
+          final subscription = response.listen(null);
+          chunks.add([1, 2, 3]);
+          subscription.onData(received.addAll);
+          chunks.add([4, 5]);
+          await chunks.close();
+          expect(received, [4, 5]);
+        }
+
+        verify(() => mockRum.stopResource(
+            any(), 200, RumResourceType.image, 5, any())).called(1);
+      });
+    }
+
     test('calls stop resource when onDone is registered on the subscription',
         () async {
       var url = Uri.parse('https://test_url/path');

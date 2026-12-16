@@ -164,6 +164,23 @@ void main() {
           mockRum.stopResource(key, 200, RumResourceType.image, 88888, any()));
     });
 
+    test('counts streamed bytes when Content-Length is missing', () async {
+      final client =
+          DatadogClient(datadogSdk: mockDatadog, innerClient: mockClient);
+      when(() => mockResponse.contentLength).thenReturn(null);
+      when(() => mockResponse.stream).thenAnswer((_) => http.ByteStream(
+            Stream.fromIterable([
+              [1, 2, 3],
+              [4, 5],
+            ]),
+          ));
+
+      final response = await client.get(Uri.parse('https://test_url/test'));
+
+      expect(response.bodyBytes, [1, 2, 3, 4, 5]);
+      verify(() => mockRum.stopResource(any(), 200, any(), 5, any())).called(1);
+    });
+
     test('calls stopResource with provided attributes', () async {
       http.BaseRequest? providedRequest;
       http.StreamedResponse? providedResponse;
