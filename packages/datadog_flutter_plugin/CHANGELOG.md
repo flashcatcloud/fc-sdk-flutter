@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* Upgrade the native FlashCat iOS SDK to 0.10.0. With native crash reporting
+  enabled, crashes can now be reported on the next launch even when their
+  saved context is missing or unreadable. In that case the original view and
+  session may be unavailable.
 * Fix Android crashes when reading tracing context or registering event mappers.
 * Keep tracing context available in stripped iOS release builds.
 * Attribute taps on a separately annotated GestureDetector inside an InkWell

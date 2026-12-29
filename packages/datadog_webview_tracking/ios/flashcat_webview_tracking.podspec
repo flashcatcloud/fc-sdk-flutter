@@ -15,8 +15,8 @@ A Flutter plugin for use with the Datadog Flutter Plugin to track webviews as pa
   s.source           = { :path => '.' }
   s.source_files = 'flashcat_webview_tracking/Sources/**/*'
   s.dependency 'Flutter'
-  s.dependency 'FlashcatCore', '~> 0.6.0'
-  s.dependency 'FlashcatWebViewTracking', '~> 0.6.0'
+  s.dependency 'FlashcatCore', '~> 0.10.0'
+  s.dependency 'FlashcatWebViewTracking', '~> 0.10.0'
   s.dependency 'webview_flutter_wkwebview'
   s.platform = :ios, '13.0'
 

@@ -23,6 +23,9 @@ public extension RUM.Configuration {
         longTaskThreshold = (encoded["longTaskThreshold"] as? NSNumber)?.doubleValue ?? 0.1
         trackFrustrations = (encoded["trackFrustrations"] as? NSNumber)?.boolValue ?? true
         trackAnonymousUser = (encoded["trackAnonymousUser"] as? NSNumber)?.boolValue ?? true
+        // Keep the Flutter plugin's existing collection behavior. The native SDK
+        // now enables a separate daily active-device request by default.
+        trackActiveDevices = false
         trackBackgroundEvents = (encoded["trackBackgroundEvents"] as? NSNumber)?.boolValue ?? false
         remoteConfigurationEnabled = (encoded["remoteConfigurationEnabled"] as? NSNumber)?.boolValue ?? false
         if let appHangThreshold = (encoded["appHangThreshold"] as? NSNumber)?.doubleValue {
