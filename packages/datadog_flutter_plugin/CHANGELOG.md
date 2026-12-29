@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
+* If you use WebView tracking, upgrade `flashcat_webview_tracking` to 0.2.0
+  together with this plugin. WebView 0.1.1 requires the older iOS SDK.
+  If you use `flashcat_tracking_http_client`, upgrade it to 0.1.3 or later.
 * Upgrade the native FlashCat iOS SDK to 0.10.0. With native crash reporting
   enabled, crashes can now be reported on the next launch even when their
   saved context is missing or unreadable. In that case the original view and

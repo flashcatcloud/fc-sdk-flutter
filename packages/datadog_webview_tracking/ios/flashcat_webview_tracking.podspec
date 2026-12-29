@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'flashcat_webview_tracking'
-  s.version          = '0.1.1'
+  s.version          = '0.2.0'
   s.summary          = 'A Flutter plugin for Datadog webview tracking.'
   s.description      = <<-DESC
 A Flutter plugin for use with the Datadog Flutter Plugin to track webviews as part of a user's mobile session.
