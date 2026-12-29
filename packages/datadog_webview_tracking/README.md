@@ -11,14 +11,20 @@ Real User Monitoring to monitor web views and eliminate blind spots in your hybr
 
 The RUM Flutter SDK provides APIs for you to control web view tracking when using the [`webview_flutter`][2] package.
 
-Add both the `flashcat_webview_tracking` package and the `webview_flutter` package to your `pubspec.yaml`:
+When upgrading from WebView 0.1.1, update both FlashCat packages together
+in `pubspec.yaml` and run `flutter pub get`. WebView 0.2.x requires the main
+plugin 0.3.x because both use FlashcatCore 0.10.x on iOS.
 
 ```yaml
 dependencies:
   webview_flutter: ^4.0.4
-  flashcat_flutter_plugin: ^0.2.0
-  flashcat_webview_tracking: ^0.1.1
+  flashcat_flutter_plugin: ^0.3.0
+  flashcat_webview_tracking: ^0.2.0
 ```
+
+If `ios/Podfile.lock` still pins FlashcatCore 0.6.x, run
+`pod update flashcat_flutter_plugin flashcat_webview_tracking` in `ios/`
+before running `pod install`.
 
 To add Web View Tracking, call the `trackDatadogEvents` extension method on `WebViewController`, providing the list of allowed hosts.
 

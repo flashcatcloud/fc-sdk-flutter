@@ -27,7 +27,28 @@ This release requires Flutter 3.27+ and supports iOS and Android only.
 
 | iOS SDK | Android SDK |
 | :-----: | :---------: |
-| 0.6.2 | 0.7.3 |
+| 0.10.0 | 0.7.3 |
+
+### Upgrading to 0.3.0
+
+If your app uses WebView tracking, update both packages in the same
+`pubspec.yaml` change. The two plugins share a single FlashcatCore version.
+
+| Main plugin | WebView tracking | FlashcatCore (CocoaPods) |
+| --- | --- | --- |
+| 0.2.2 | 0.1.1 | 0.6.x |
+| 0.3.x | 0.2.x | 0.10.x |
+
+If you also use `flashcat_tracking_http_client`, update it to `^0.1.3`.
+Run `flutter pub get` after changing the constraints. If CocoaPods still
+pins FlashcatCore 0.6.x in `ios/Podfile.lock`, update the plugins you use
+from the `ios/` directory. Omit `flashcat_webview_tracking` if you only
+use the main plugin.
+
+```sh
+pod update flashcat_flutter_plugin flashcat_webview_tracking
+pod install
+```
 
 ### iOS
 

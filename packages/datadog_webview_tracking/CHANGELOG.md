@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+* Upgrade `flashcat_flutter_plugin` to 0.3.x and this package to 0.2.x
+  together. Mixing the old and new plugins requires incompatible iOS SDKs.
+* Use the same native FlashCat iOS SDK (0.10.0) as the Flutter plugin so both
+  plugins can be installed together with Swift Package Manager or CocoaPods.
+
 ## 0.1.1
 
 * Support `flashcat_flutter_plugin` 0.2.0.

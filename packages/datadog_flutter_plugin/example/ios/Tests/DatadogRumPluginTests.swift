@@ -258,6 +258,14 @@ class DatadogRumPluginTests: XCTestCase {
         XCTAssertEqual(config?.trackBackgroundEvents, trackBackgroundEvents)
     }
 
+    func testRumConfiguration_DoesNotEnableActiveDeviceRequests() {
+        let config = RUM.Configuration.init(fromEncoded: [
+            "applicationId": "fake-application-id"
+        ])
+
+        XCTAssertEqual(config?.trackActiveDevices, false)
+    }
+
     func testRumConfiguration_RemoteConfigurationDefaultsToDisabled() {
         let config = RUM.Configuration.init(fromEncoded: [
             "applicationId": "fake-application-id"

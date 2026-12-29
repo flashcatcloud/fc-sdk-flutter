@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
+* Support both the 0.2.x and 0.3.x lines of `flashcat_flutter_plugin`.
 * Report the received byte count for chunked responses without a known length,
   including responses consumed with `drain()`.
   For automatically decompressed gzip responses, a known `Content-Length`
